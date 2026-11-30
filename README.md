@@ -21,7 +21,19 @@ The site is plain HTML, CSS, and a small amount of JavaScript. There is no packa
 | About | `about.html` |
 | Services | `services.html` |
 | Work | `work.html` |
+| Case study 01 | `work-vertical-slice.html` |
+| Case study 02 | `work-self-published.html` |
+| Case study 03 | `work-live-service.html` |
+| Collaboration | `work-collaboration.html` |
 | Insights | `insights.html` |
+| Essay 01 | `insight-five-questions.html` |
+| Essay 02 | `insight-storefronts.html` |
+| Essay 03 | `insight-launch-readiness.html` |
+| Essay 04 | `insight-publishing-cost.html` |
+| Team | `team.html` |
+| Approach | `approach.html` |
+| Press | `press.html` |
+| FAQ | `faq.html` |
 | Contact | `contact.html` |
 | Legal & trust | `legal.html` |
 | Privacy Policy | `privacy-policy.html` |
