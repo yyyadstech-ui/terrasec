@@ -48,7 +48,19 @@ The site is plain HTML, CSS, and a small amount of JavaScript. There is no packa
 
 ## DNS for the custom domain
 
-When the domain is ready, point it at GitHub Pages:
+## Custom domain status
+
+The site is live at **`https://terrasecconsultancy.com`** through Cloudflare and GitHub Pages. The repository contains a `CNAME` file for the custom domain, and the GitHub Pages custom domain is bound.
+
+**Do not re-add A/AAAA/CNAME records.** The site is already resolving to GitHub Pages. The remaining Cloudflare tasks are:
+
+1. Enable **SSL/TLS → Edge Certificates → Always Use HTTPS**.
+2. Add a **Redirect Rule** for `www.terrasecconsultancy.com/*` → `https://terrasecconsultancy.com/$1` (301).
+3. Set **SSL/TLS → Overview → Encryption mode** to **Full (strict)**.
+
+See [`DNS.md`](DNS.md) for the exact copy/paste instructions.
+
+For reference, the GitHub Pages records are:
 
 **Apex / root `terrasecconsultancy.com`**
 
@@ -68,8 +80,6 @@ When the domain is ready, point it at GitHub Pages:
 | Type | Name | Value |
 |---|---|---|
 | CNAME | www | `yyyadstech-ui.github.io` |
-
-After DNS resolves, set the custom domain in **Settings → Pages → Custom domain** to `terrasecconsultancy.com`, add a `CNAME` file containing `terrasecconsultancy.com`, and enable **Enforce HTTPS**.
 
 ## Local preview
 

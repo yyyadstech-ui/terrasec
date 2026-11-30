@@ -1,117 +1,107 @@
-# TerraSec Consultancy — DNS 配置说明（可直接转给技术人员）
+# TerraSec Consultancy — DNS 最终检查（给技术人员）
 
 **域名：** `terrasecconsultancy.com`  
-**DNS 服务商：** Cloudflare（当前 NS：`connie.ns.cloudflare.com`、`neil.ns.cloudflare.com`）  
-**托管平台：** GitHub Pages  
-**GitHub Pages 默认地址：** `https://yyyadstech-ui.github.io/terrasec/`
-
-请只添加下面这些网站记录。**不要删除或修改现有的 MX、TXT、SPF、DKIM、DMARC 等邮箱记录。**
+**DNS：** Cloudflare  
+**托管：** GitHub Pages（`yyyadstech-ui.github.io`）  
+**GitHub 仓库：** `https://github.com/yyyadstech-ui/terrasec`
 
 ---
 
-## 一、根域名 `terrasecconsultancy.com`
+## 当前状态（2026-11-30 检查）
 
-在 Cloudflare 的 DNS 页面添加以下 8 条记录。  
-**代理状态：必须选择 DNS only（灰色云），不要开启橙色云代理。**
+- `https://terrasecconsultancy.com/`：**200，网站已正常打开**
+- `https://www.terrasecconsultancy.com/`：**200，能打开**
+- GitHub Pages 自定义域名：**已绑定**
+- 仓库根目录：**已添加 `CNAME` 文件**
+- 站点内容：27 个页面，全部可访问
 
-| 类型 | 名称 / Name | 内容 / Content | 代理状态 | TTL |
-|---|---|---|---|---|
-| A | `@` | `185.199.108.153` | DNS only | Auto / 3600 |
-| A | `@` | `185.199.109.153` | DNS only | Auto / 3600 |
-| A | `@` | `185.199.110.153` | DNS only | Auto / 3600 |
-| A | `@` | `185.199.111.153` | DNS only | Auto / 3600 |
-| AAAA | `@` | `2606:50c0:8000::153` | DNS only | Auto / 3600 |
-| AAAA | `@` | `2606:50c0:8001::153` | DNS only | Auto / 3600 |
-| AAAA | `@` | `2606:50c0:8002::153` | DNS only | Auto / 3600 |
-| AAAA | `@` | `2606:50c0:8003::153` | DNS only | Auto / 3600 |
-
-如果 Cloudflare 提示根域名已有 A 记录、AAAA 记录、CNAME 或“ parking / 停放页面”记录，请先删除旧的网站记录，再添加以上记录。
+**不要重新添加 A / AAAA / CNAME 记录。** 当前的站点记录已经指向 GitHub Pages，重新添加会中断网站。
 
 ---
 
-## 二、`www` 子域名
+## 还需要处理的两项（Cloudflare 设置）
 
-添加 1 条 CNAME：
+### 1. 强制 HTTPS
 
-| 类型 | 名称 / Name | 内容 / Content | 代理状态 | TTL |
-|---|---|---|---|---|
-| CNAME | `www` | `yyyadstech-ui.github.io` | DNS only | Auto / 3600 |
+Cloudflare 控制台：
 
-注意：CNAME 的值只写 `yyyadstech-ui.github.io`，不要加 `https://`，不要加 `/terrasec/`。
+**SSL/TLS → Edge Certificates → Always Use HTTPS → 开启（On）**
+
+目前 `http://terrasecconsultancy.com/` 可能返回 502 或仍走 HTTP；开启后所有 HTTP 请求会自动跳到 HTTPS。
+
+### 2. `www` 跳转到主域名
+
+在 Cloudflare 添加一条 **Redirect Rule（重定向规则）**：
+
+- **When incoming requests match：** Hostname equals `www.terrasecconsultancy.com`
+- **Then：** Static redirect
+- **URL：** `https://terrasecconsultancy.com/$1`
+- **Status code：** `301`
+- **Preserve query string：** 开启
+
+这样 `https://www.terrasecconsultancy.com/privacy-policy.html` 会跳到 `https://terrasecconsultancy.com/privacy-policy.html`。
+
+如果不想用 Redirect Rule，也可以在 Cloudflare 的 **Rules → Redirect Rules** 中创建同样的规则；不要用“页面规则”做临时跳转。
+
+### 3. 建议的 SSL/TLS 模式
+
+**SSL/TLS → Overview → Encryption mode：Full (strict)**
+
+如果 Cloudflare 当前是 Flexible，请改成 Full (strict)。GitHub Pages 的源站支持 HTTPS，Full (strict) 可以避免“浏览器到 Cloudflare 是 HTTPS、Cloudflare 到源站是 HTTP”的混合链路。
 
 ---
 
-## 三、不要改动的内容
+## 不要改动的内容
 
-- 不要删除现有的 MX 记录（邮箱收信）
+- 不要删除 MX 记录（邮箱收信）
 - 不要删除 SPF、DKIM、DMARC 等 TXT 记录
 - 不要删除 `_github-pages-challenge-*` 开头的 TXT 记录（如果后续出现）
-- 不要给根域名设置 CNAME
+- 不要删除仓库根目录的 `CNAME` 文件
 - 不要把 `www` 指向其他网站
+- 不要在 GitHub Pages 里点击 “Enforce HTTPS” 直到 Cloudflare 代理关闭；当前 GitHub 显示 `https_enforced=false` 是因为 Cloudflare 代理隐藏了源站，Cloudflare 自己的证书已经在提供 HTTPS，不影响访问
 
 ---
 
-## 四、添加完成后的检查
-
-在电脑终端执行：
+## 验证命令
 
 ```powershell
-nslookup terrasecconsultancy.com
-nslookup www.terrasecconsultancy.com
+# 主域名 HTTPS
+curl.exe -I https://terrasecconsultancy.com/
+
+# www 应该 301 到主域名 HTTPS
+curl.exe -I https://www.terrasecconsultancy.com/
+
+# HTTP 应该 301 到 HTTPS
+curl.exe -I http://terrasecconsultancy.com/
 ```
 
-应能看到类似：
+预期：
 
 ```text
-terrasecconsultancy.com -> 185.199.108.153 / 185.199.109.153 / ...
-www.terrasecconsultancy.com -> yyyadstech-ui.github.io
+https://terrasecconsultancy.com/                 200
+https://www.terrasecconsultancy.com/             301 -> https://terrasecconsultancy.com/
+http://terrasecconsultancy.com/                  301 -> https://terrasecconsultancy.com/
 ```
 
-也可以使用在线工具检查：
-
-- `https://dns.google/query?name=terrasecconsultancy.com&type=A`
-- `https://dns.google/query?name=www.terrasecconsultancy.com&type=CNAME`
-
-DNS 通常 5—30 分钟生效，最长可能需要 24 小时。
-
 ---
 
-## 五、DNS 生效后还需要做什么
-
-DNS 只完成“把域名指向 GitHub Pages”。接下来还需要在 GitHub 仓库中绑定自定义域名：
-
-1. GitHub 仓库：`https://github.com/yyyadstech-ui/terrasec`
-2. 打开 **Settings → Pages**
-3. 在 **Custom domain** 中填写 `terrasecconsultancy.com`
-4. 保存
-5. 等 GitHub 签发证书后，勾选 **Enforce HTTPS**
-
-如果 GitHub 要求添加 `_github-pages-challenge-yyyadstech-ui.terrasecconsultancy.com` 的 TXT 记录，请按 GitHub 页面显示的值添加，不要自行猜测。
-
-**建议：DNS 添加完成后，把“已完成”告诉 TerraSec 这边，由这边完成 GitHub 自定义域名绑定和 HTTPS 验证。** 在绑定完成前，`https://terrasecconsultancy.com` 可能暂时打不开，这是正常的。
-
----
-
-## 六、给技术人员的简短版（可直接复制）
+## 给技术人员的复制版
 
 ```text
 Domain: terrasecconsultancy.com
-DNS provider: Cloudflare
-Hosting: GitHub Pages (yyyadstech-ui.github.io)
+DNS: Cloudflare
+Hosting: GitHub Pages (repo: yyyadstech-ui/terrasec)
+Current status: HTTPS apex and www both return 200. Do NOT change existing A/AAAA/CNAME records.
 
-Add for @ (apex), all DNS only / grey cloud:
-A      @  185.199.108.153
-A      @  185.199.109.153
-A      @  185.199.110.153
-A      @  185.199.111.153
-AAAA   @  2606:50c0:8000::153
-AAAA   @  2606:50c0:8001::153
-AAAA   @  2606:50c0:8002::153
-AAAA   @  2606:50c0:8003::153
-
-Add for www:
-CNAME  www  yyyadstech-ui.github.io
+Remaining Cloudflare tasks:
+1) SSL/TLS -> Edge Certificates -> Always Use HTTPS: ON
+2) Redirect Rule:
+   Hostname equals www.terrasecconsultancy.com
+   -> 301 to https://terrasecconsultancy.com/$1
+   Preserve path and query string.
+3) SSL/TLS -> Overview -> Encryption mode: Full (strict)
 
 Do not touch MX / TXT / SPF / DKIM / DMARC.
-Do not enable Cloudflare proxy (keep DNS only) until GitHub issues the certificate.
+Do not delete the CNAME file in the GitHub repo.
+Do not remove the GitHub Pages custom domain.
 ```
