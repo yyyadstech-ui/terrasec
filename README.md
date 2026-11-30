@@ -1,0 +1,75 @@
+# TerraSec Consultancy — website
+
+Static website for **TerraSec Consultancy Ltd** — independent game publishing and commercial consultancy.
+
+- **Production domain (pending DNS):** `https://terrasecconsultancy.com`
+- **GitHub Pages preview:** `https://yyyadstech-ui.github.io/terrasec/`
+- **Contact:** `jason@terrasecconsultancy.com`
+- **Company:** TerraSec Consultancy Ltd, England & Wales, company no. 16839637
+
+## Hosting
+
+This repository is the website root. It is deployed with GitHub Pages from the `main` branch, root folder (`/`), with no build step.
+
+The site is plain HTML, CSS, and a small amount of JavaScript. There is no package manager, server runtime, database, analytics, or advertising pixel.
+
+## Pages
+
+| Page | File |
+|---|---|
+| Home | `index.html` |
+| About | `about.html` |
+| Services | `services.html` |
+| Work | `work.html` |
+| Insights | `insights.html` |
+| Contact | `contact.html` |
+| Legal & trust | `legal.html` |
+| Privacy Policy | `privacy-policy.html` |
+| Terms of Service | `terms-of-service.html` |
+| Cookie Policy | `cookie-policy.html` |
+| Acceptable Use | `acceptable-use.html` |
+| Copyright & DMCA | `copyright-policy.html` |
+| Accessibility | `accessibility.html` |
+| Disclaimer | `disclaimer.html` |
+| Security & Trust | `security.html` |
+| 404 | `404.html` |
+
+## DNS for the custom domain
+
+When the domain is ready, point it at GitHub Pages:
+
+**Apex / root `terrasecconsultancy.com`**
+
+| Type | Name | Value |
+|---|---|---|
+| A | @ | `185.199.108.153` |
+| A | @ | `185.199.109.153` |
+| A | @ | `185.199.110.153` |
+| A | @ | `185.199.111.153` |
+| AAAA | @ | `2606:50c0:8000::153` |
+| AAAA | @ | `2606:50c0:8001::153` |
+| AAAA | @ | `2606:50c0:8002::153` |
+| AAAA | @ | `2606:50c0:8003::153` |
+
+**`www` subdomain**
+
+| Type | Name | Value |
+|---|---|---|
+| CNAME | www | `yyyadstech-ui.github.io` |
+
+After DNS resolves, set the custom domain in **Settings → Pages → Custom domain** to `terrasecconsultancy.com`, add a `CNAME` file containing `terrasecconsultancy.com`, and enable **Enforce HTTPS**.
+
+## Local preview
+
+```powershell
+python -m http.server 8099
+```
+
+Open `http://127.0.0.1:8099/`.
+
+## Notes
+
+- The contact form uses `mailto:` and does not store data on the website.
+- The site sets no analytics or advertising cookies.
+- Legal documents are a complete draft for a UK company with a US-facing audience; they should be reviewed by a qualified adviser before long-term reliance.
+- Case studies are anonymised representative mandates. Always Follow the Money Ltd is named as a collaboration partner with its registered name noted.

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# No analytics or advertising scripts are used on this site.
+Sitemap: https://terrasecconsultancy.com/sitemap.xml
